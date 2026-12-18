@@ -1,0 +1,7 @@
+.gradle/
+build/
+simgui*.json
+networktables.json
+.vs/
+ctre_sim/
+*.hoot
