@@ -1,5 +1,7 @@
 # WCPCC 子系统练习 · Hanger
 
+[学生填空版](https://github.com/daisir035/WCPCC-Hanger/tree/main) · [完整答案](https://github.com/daisir035/WCPCC-Hanger/tree/solution) · [下载答案 ZIP](https://github.com/daisir035/WCPCC-Hanger/archive/refs/heads/solution.zip)
+
 用 Java、WPILib 2026.2.1 和 Phoenix 6 控制一个模拟伸缩机构。按下方向键时，命令向 TalonFX 发送位置目标，电机输出电压驱动物理模型，模型再把转子位置和速度反馈给控制器。**仅限桌面仿真，禁止部署到实机。**
 
 ## 1. 从一次按键读懂工程
