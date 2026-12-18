@@ -14,6 +14,7 @@ public final class RobotContainer {
     }
 
     public static void bindHanger(Hanger hanger, Trigger up, Trigger down) {
-        // TODO 11 用 onTrue 绑定方向键上、下两个命令
+        up.onTrue(hanger.positionCommand(Position.HANGING));
+        down.onTrue(hanger.positionCommand(Position.HUNG));
     }
 }

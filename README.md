@@ -1,4 +1,4 @@
-# WCPCC 子系统练习 · Hanger
+# WCPCC 教师参考实现 · Hanger
 
 [学生填空版](https://github.com/daisir035/WCPCC-Hanger/tree/main) · [完整答案](https://github.com/daisir035/WCPCC-Hanger/tree/solution) · [下载答案 ZIP](https://github.com/daisir035/WCPCC-Hanger/archive/refs/heads/solution.zip)
 
@@ -10,7 +10,7 @@
 
 本练习参考 WCP 2026 的 [按键绑定](https://github.com/wcpllc/2026CompetitiveConcept/blob/404ffa1369adf7acdb47d12fe9504675c5c7a356/src/main/java/frc/robot/RobotContainer.java#L103-L104) 和 [位置命令](https://github.com/wcpllc/2026CompetitiveConcept/blob/404ffa1369adf7acdb47d12fe9504675c5c7a356/src/main/java/frc/robot/subsystems/Hanger.java#L97-L114)。以下参数只用于本练习。
 
-## 2. 补全 11 处 TODO
+## 2. 11 项实现说明
 
 前 10 处在 `Hanger.java`，最后一处在 `RobotContainer.java`。保留测试和仿真模型。
 
@@ -38,7 +38,7 @@
 | 完整构建并运行测试 | `.\gradlew.bat build` | `bash gradlew build` |
 | 桌面仿真 | `.\gradlew.bat simulateJava` | `bash gradlew simulateJava` |
 
-初始工程应能编译。填空前测试会失败，完成后 [5 项测试](src/test/java/frc/robot/subsystems/HangerTest.java) 都应通过。自动测试无需手柄。
+本版已补全所有练习， [5 项测试](src/test/java/frc/robot/subsystems/HangerTest.java) 都应通过。自动测试无需手柄。
 
 仿真时把 Xbox 手柄设为 Joystick 0，启用 Teleop。在 SmartDashboard 观察 `Hanger/Target (in)`、`Hanger/Feedback (in)` 和 `Hanger/At target`。
 
@@ -48,9 +48,7 @@
 2. 伸出途中点按下键，旧命令被打断，目标变为 0.2 英寸，机构转为收回。
 3. 进入容差范围后命令结束，电机仍保留目标。
 
-## 4. 提交内容
+## 4. 思考题参考答案
 
-提交改好的 `Hanger.java` 和 `RobotContainer.java`，并简答以下问题。
-
-1. 为什么 set 不能直接修改反馈？如果把 6 英寸直接作为 6 圈发送，机构会移动到哪里？
-2. 为什么松开上键不会取消命令，而点按下键可以打断它？
+1. 目标描述希望到达的位置，反馈来自仿真模型。直接修改反馈会让命令误判为已经到位。每圈伸出 0.5 英寸，因此发送 6 圈会让机构到达 3 英寸，6 英寸需要 12 圈。
+2. onTrue 只在按下的瞬间调度命令，松开不会取消。两个位置命令都要求占用同一个 Hanger，按下反方向键后，调度器会中断旧命令并启动新命令。

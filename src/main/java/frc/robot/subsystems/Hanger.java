@@ -32,40 +32,50 @@ public final class Hanger extends SubsystemBase implements AutoCloseable {
     }
 
     private void configureMotor() {
-        // TODO 1 创建 TalonFXConfiguration，替换 null 并删除占位判断
-        TalonFXConfiguration config = null;
-        if (config == null) return;
-        // TODO 2 设置刹车和正方向
-        // TODO 3 启用定子电流限制
-        // TODO 4 配置 Slot 0
-        // TODO 5 应用配置并检查返回状态
+        // 步骤 1 创建 TalonFXConfiguration
+        TalonFXConfiguration config = new TalonFXConfiguration();
+        // 步骤 2 设置刹车和正方向
+        config.MotorOutput.NeutralMode = NeutralModeValue.Brake;
+        config.MotorOutput.Inverted = InvertedValue.CounterClockwise_Positive;
+        // 步骤 3 启用定子电流限制
+        config.CurrentLimits.StatorCurrentLimit = 60;
+        config.CurrentLimits.StatorCurrentLimitEnable = true;
+        // 步骤 4 配置 Slot 0
+        config.Slot0.kP = 1.8;
+        config.Slot0.kI = 0;
+        config.Slot0.kD = 0.03;
+        // 步骤 5 应用配置并检查返回状态
+        var status = motor.getConfigurator().apply(config);
+        if (!status.isOK()) throw new IllegalStateException(status.toString());
     }
 
     public enum Position {
-        // TODO 6 填写四个预设的英寸值
-        HOMED(0), EXTEND_HOPPER(0), HANGING(0), HUNG(0);
+        // 步骤 6 填写四个预设的英寸值
+        HOMED(0), EXTEND_HOPPER(2), HANGING(6), HUNG(0.2);
 
         private final double inches;
         Position(double inches) { this.inches = inches; }
 
         public Angle motorAngle() {
-            // TODO 7 将英寸换算为电机圈数
-            return Rotations.of(0);
+            // 步骤 7 将英寸换算为电机圈数
+            return Rotations.of(inches / INCHES_PER_TURN);
         }
     }
 
     public void set(Position position) {
-        // TODO 8 记录目标并发送 PositionVoltage 请求
+        // 步骤 8 记录目标并发送 PositionVoltage 请求
+        targetInches = position.inches;
+        motor.setControl(request.withPosition(position.motorAngle()));
     }
 
     public boolean isExtensionWithinTolerance() {
-        // TODO 9 判断双向位置误差
-        return false;
+        // 步骤 9 判断双向位置误差
+        return Math.abs(targetInches - getCurrentInches()) <= TOLERANCE_INCHES;
     }
 
     public Command positionCommand(Position position) {
-        // TODO 10 调度时设置一次目标，然后等待到位
-        return Commands.none();
+        // 步骤 10 调度时设置一次目标，然后等待到位
+        return runOnce(() -> set(position)).andThen(Commands.waitUntil(this::isExtensionWithinTolerance));
     }
 
     public double getCurrentInches() { return model.inches(); }
